@@ -1,0 +1,23 @@
+body {
+    background: linear-gradient(135deg, #1f3c88, #0f2241);
+}
+#header, #branding, #user-tools, .module caption, .module table th {
+    background-color: rgba(0, 0, 0, 0.45) !important;
+    color: #ffffff !important;
+}
+#site-name a {
+    color: #ffdd57 !important;
+}
+.navbar, #branding, #header {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+.custom-admin-login {
+    text-align: center;
+    padding: 0 0 20px;
+    color: #ffffff;
+}
+.custom-admin-login h2 {
+    margin-bottom: 1rem;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+}

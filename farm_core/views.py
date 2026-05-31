@@ -14,11 +14,12 @@ from rest_framework.permissions import AllowAny
 
 from .models import (
     Goat, OperationalTask, LiveAlert, Breeding, 
-    HealthRecord, Expense, Sales, PasswordResetOTP
+    HealthRecord, Expense, Sales, PasswordResetOTP, ChatMessage
 )
 from .serializers import (
     GoatSerializer, OperationalTaskSerializer, LiveAlertSerializer,
-    BreedingSerializer, HealthRecordSerializer, ExpenseSerializer, SalesSerializer
+    BreedingSerializer, HealthRecordSerializer, ExpenseSerializer, SalesSerializer,
+    ChatMessageSerializer
 )
 
 # ==========================================
@@ -239,3 +240,33 @@ class ConfirmPasswordResetView(APIView):
         except User.DoesNotExist:
             print("[DEBUG] FAILURE: No user matches the incoming email string.")
             return Response({"error": "Invalid request parameters"}, status=status.HTTP_400_BAD_REQUEST)
+
+
+from rest_framework.permissions import IsAuthenticated
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        old_password = request.data.get("old_password")
+        new_password = request.data.get("new_password")
+
+        if not old_password or not new_password:
+            return Response({"error": "Both old and new passwords are required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        user = request.user
+        if not user.check_password(old_password):
+            return Response({"error": "Incorrect current password"}, status=status.HTTP_400_BAD_REQUEST)
+
+        user.set_password(new_password)
+        user.save()
+        return Response({"success": True, "message": "Password updated successfully!"}, status=status.HTTP_200_OK)
+
+
+class ChatMessageViewSet(viewsets.ModelViewSet):
+    queryset = ChatMessage.objects.all().order_by('created_at')
+    serializer_class = ChatMessageSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        serializer.save(sender=self.request.user)

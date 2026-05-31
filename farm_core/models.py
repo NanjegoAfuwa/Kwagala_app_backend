@@ -4,18 +4,21 @@ from django.contrib.auth.models import User
 # 1. GOAT PROFILE MODEL
 class Goat(models.Model):
     BREED_CHOICES = [
-        ('BOER', 'Pure Boer'),
-        ('KALAHARI', 'Kalahari Red'),
-        ('LOCAL', 'Local East African'),
-        ('SAVANNA', 'Savanna'),
+        ('Boer', 'Boer'),
+        ('Kalahari', 'Kalahari'),
+        ('Local', 'Local'),
+        ('Savanna', 'Savanna'),
     ]
 
     tag_id = models.CharField(max_length=50, unique=True, help_text="RFID or physical ear tag string")
     name = models.CharField(max_length=100, blank=True)
-    breed = models.CharField(max_length=50, choices=BREED_CHOICES, default='LOCAL')
+    breed = models.CharField(max_length=50, choices=BREED_CHOICES, default='Local')
     weight = models.DecimalField(max_digits=5, decimal_places=2, help_text="Weight in kilograms (kg)")
     is_pregnant = models.BooleanField(default=False)
     breeding_date = models.DateField(null=True, blank=True, help_text="Required if pregnant to calculate gestation")
+    gender = models.CharField(max_length=10, choices=[('Female', 'Female'), ('Male', 'Male')], default='Female')
+    age = models.CharField(max_length=50, default='12 months')
+    health_status = models.CharField(max_length=50, choices=[('Healthy', 'Healthy'), ('Stable', 'Stable'), ('Sick', 'Sick'), ('Under Treatment', 'Under Treatment')], default='Healthy')
     date_added = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -37,6 +40,8 @@ class Goat(models.Model):
 class OperationalTask(models.Model):
     task_title = models.CharField(max_length=255)
     is_done = models.BooleanField(default=False)
+    description = models.TextField(blank=True, default='')
+    priority = models.CharField(max_length=20, default='medium')
     created_at = models.DateTimeField(auto_now_add=True)
     assigned_to = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, help_text="Worker account assigned to this task")
 
@@ -49,6 +54,7 @@ class LiveAlert(models.Model):
     display_message = models.TextField(help_text="The text that scrolls across the worker application")
     corresponding_task_title = models.CharField(max_length=255, help_text="The task generated if a worker clicks 'Convert to Task'")
     is_active = models.BooleanField(default=True, help_text="Toggle off to remove from the worker live feed ticker")
+    severity = models.CharField(max_length=20, choices=[('critical', 'Critical'), ('warning', 'Warning'), ('info', 'Info')], default='info')
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -146,3 +152,13 @@ class PasswordResetOTP(models.Model):
 
     def __str__(self):
         return f"OTP for {self.user.email}: {self.otp_code}"        
+
+
+# 9. PERSISTENT WORKSPACE CHAT MESSAGE MODEL
+class ChatMessage(models.Model):
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name="chat_messages")
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.sender.username}: {self.text[:30]}"

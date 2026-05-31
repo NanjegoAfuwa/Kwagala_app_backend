@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from .models import Goat, OperationalTask, LiveAlert
+from .models import Goat, OperationalTask, LiveAlert, ChatMessage
 
 # User Serializer to nested link identity within tasks smoothly
 class UserSerializer(serializers.ModelSerializer):
@@ -10,7 +10,6 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class GoatSerializer(serializers.ModelSerializer):
-    # This automatically includes our custom dynamic python property calculation inside the API payload!
     gestation_days_remaining = serializers.ReadOnlyField()
 
     class Meta:
@@ -24,20 +23,43 @@ class GoatSerializer(serializers.ModelSerializer):
             'is_pregnant', 
             'breeding_date', 
             'gestation_days_remaining', 
+            'gender',
+            'age',
+            'health_status',
             'date_added'
         ]
 
 
 class OperationalTaskSerializer(serializers.ModelSerializer):
+    title = serializers.CharField(source='task_title')
+
     class Meta:
         model = OperationalTask
-        fields = ['id', 'task_title', 'is_done', 'assigned_to', 'created_at']
+        fields = ['id', 'title', 'is_done', 'assigned_to', 'created_at', 'description', 'priority']
 
 
 class LiveAlertSerializer(serializers.ModelSerializer):
+    message = serializers.CharField(source='display_message')
+
     class Meta:
         model = LiveAlert
-        fields = ['id', 'display_message', 'corresponding_task_title', 'is_active', 'created_at']
+        fields = ['id', 'message', 'corresponding_task_title', 'is_active', 'created_at', 'severity']
+
+
+class ChatMessageSerializer(serializers.ModelSerializer):
+    sender_username = serializers.ReadOnlyField(source='sender.username')
+    is_me = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ChatMessage
+        fields = ['id', 'sender_username', 'text', 'created_at', 'is_me']
+
+    def get_is_me(self, obj):
+        request = self.context.get('request')
+        if request and request.user:
+            return obj.sender == request.user
+        return False
+
         
 from .models import Goat, OperationalTask, LiveAlert, Breeding, HealthRecord, Expense, Sales
 

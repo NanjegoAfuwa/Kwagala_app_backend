@@ -25,12 +25,13 @@ SECRET_KEY = 'django-insecure-$zjox8d$_*iw#e&4gliebn*hv5go*#w&cfv41ep-_m)-h(p7cf
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    "unfold",
     'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -59,7 +60,7 @@ ROOT_URLCONF = 'farm_backend.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -144,3 +145,46 @@ EMAIL_HOST_PASSWORD = 'xsmtpsib-your-long-production-crypto-api-key' # Your Mast
 # Outbound envelope framing configuration
 DEFAULT_FROM_EMAIL = 'Kwagala Farm Support <support@kwagala.com>'
 SERVER_EMAIL = 'server@kwagala.com'
+
+# settings.py
+
+UNFOLD_SETTINGS = {
+    "SITE_TITLE": "Kwagala Farm",
+    "SITE_HEADER": "Kwagala Farm Portal",
+    "INDEX_TITLE": "Farm Management",
+    
+    # Path to your logo image file (Place it in your static folder)
+    "SITE_SYMBOL": "images/kwagala_logo.png", 
+    
+    # 1. Custom Brand Colors (Using Emerald Green & Amber Orange)
+    "COLORS": {
+        "primary": {
+            "50": "250 252 248",   # Light green tint
+            "100": "236 247 230",
+            "200": "213 240 202",
+            "300": "181 229 162",
+            "400": "141 212 114",
+            "500": "76 175 80",     # <--- Primary Green (Buttons, Active Icons)
+            "600": "56 142 60",     # Darker Green for hover states
+            "700": "46 117 49",
+            "800": "38 94 40",
+            "900": "27 66 29",
+            "950": "15 38 16",
+        },
+        "accent": {
+            "50": "255 251 242",
+            "100": "254 243 219",
+            "200": "252 224 174",
+            "300": "249 198 120",
+            "400": "246 167 69",
+            "500": "245 124 0",     # <--- Accent Orange (Focus Highlights)
+            "600": "225 112 0",
+            "700": "180 89 0",
+            "800": "140 69 0",
+            "900": "100 50 0",
+            "950": "60 30 0",
+        },
+    },
+    
+    "DASHBOARD_CALLBACK": "kwagala_farm.admin.dashboard_callback",
+}
